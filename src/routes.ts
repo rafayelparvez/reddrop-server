@@ -1,9 +1,11 @@
 import { Router } from "express";
+import { getDB } from "./config/db.js";
 
 export const router = Router();
 
-router.get("/health", (_req, res) => {
-  res.json({ success: true, message: "RedDrop API is running" });
+router.get("/health", async (_req, res) => {
+  await getDB().command({ ping: 1 });
+  res.json({ success: true, database: "connected" });
 });
 
 // পরে: router.use("/auth", authRoutes);

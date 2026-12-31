@@ -4,7 +4,8 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { API_PREFIX } from "./config/constants.js";
 import { env } from "./config/env.js";
-import { errorHandler, notFound } from "./middlewares/error-handler.js";
+import { errorHandler } from "./middlewares/error-handler.js";
+import { notFound } from "./middlewares/not-found.js";
 import { router } from "./routes.js";
 import { logger } from "./utils/logger.js";
 
