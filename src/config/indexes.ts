@@ -1,0 +1,16 @@
+import type { Db } from "mongodb";
+import { COLLECTIONS } from "./constants.js";
+
+export async function createIndexes(db: Db): Promise<void> {
+  const users = db.collection(COLLECTIONS.USERS);
+  const requests = db.collection(COLLECTIONS.DONATION_REQUESTS);
+  const fundings = db.collection(COLLECTIONS.FUNDINGS);
+
+  await Promise.all([
+    users.createIndex({ email: 1 }, { unique: true }),
+    users.createIndex({ bloodGroup: 1, district: 1, upazila: 1, status: 1 }),
+    requests.createIndex({ requesterId: 1, createdAt: -1 }),
+    requests.createIndex({ status: 1, donationDate: 1 }),
+    fundings.createIndex({ createdAt: -1 }),
+  ]);
+}

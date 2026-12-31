@@ -9,3 +9,10 @@ export type BloodGroup = (typeof BLOOD_GROUPS)[number];
 export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+
+export const COLLECTIONS = {
+  USERS: "users",
+  DONATION_REQUESTS: "donationRequests",
+  FUNDINGS: "fundings",
+} as const;
