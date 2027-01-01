@@ -19,6 +19,12 @@ app.use(express.json({ limit: "1mb" }));
 
 app.use(API_PREFIX, router);
 
+app.get("/", (_req, res) => {
+  res.json({ success: true, message: "Server is running" });
+});
+
 // এই দুটো সবার শেষে থাকবে
 app.use(notFound);
 app.use(errorHandler);
+
+
