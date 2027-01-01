@@ -2,6 +2,7 @@ import type { ErrorRequestHandler } from "express";
 import { MongoServerError } from "mongodb";
 import { ZodError } from "zod";
 import { AppError } from "../shared/utils/app-error.js";
+import { errorResponse } from "../shared/utils/api-response.js";
 import { logger } from "../shared/utils/logger.js";
 
 type ClientError = { status: number; type?: string };
@@ -46,5 +47,5 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (status >= 500) logger.error(err);
 
-  res.status(status).json({ success: false, message, ...(errors ? { errors } : {}) });
+  res.status(status).json(errorResponse(message, errors));
 };
