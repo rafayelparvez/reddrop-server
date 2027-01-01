@@ -1,5 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
-import { logger } from "../utils/logger.js";
+import { logger } from "../shared/utils/logger.js";
 import { env } from "./env.js";
 
 const client = new MongoClient(env.MONGODB_URI, {

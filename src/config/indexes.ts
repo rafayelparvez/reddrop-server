@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import { COLLECTIONS } from "./constants.js";
+import { COLLECTIONS } from "../shared/constants/index.js";
 
 export async function createIndexes(db: Db): Promise<void> {
   const users = db.collection(COLLECTIONS.USERS);

@@ -1,19 +1,20 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import { pinoHttp } from "pino-http";
-import { API_PREFIX } from "./config/constants.js";
-import { env } from "./config/env.js";
-import { errorHandler } from "./middlewares/error-handler.js";
-import { notFound } from "./middlewares/not-found.js";
-import { router } from "./routes.js";
-import { logger } from "./utils/logger.js";
+import { corsOptions } from "./config/cors.js";
+import { errorHandler } from "./middleware/error-handler.js";
+import { notFound } from "./middleware/not-found.js";
+import { apiLimiter } from "./middleware/rate-limit.js";
+import { requestLogger } from "./middleware/request-logger.js";
+import { router } from "./routes/index.js";
+import { API_PREFIX } from "./shared/constants/index.js";
 
 export const app = express();
 
+app.use(requestLogger);
 app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
-app.use(pinoHttp({ logger }));
+app.use(cors(corsOptions));
+app.use(apiLimiter);
 app.use(express.json({ limit: "1mb" }));
 
 app.use(API_PREFIX, router);

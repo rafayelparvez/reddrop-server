@@ -1,8 +1,16 @@
 import type { ErrorRequestHandler } from "express";
 import { MongoServerError } from "mongodb";
 import { ZodError } from "zod";
-import { AppError } from "../utils/app-error.js";
-import { logger } from "../utils/logger.js";
+import { AppError } from "../shared/utils/app-error.js";
+import { logger } from "../shared/utils/logger.js";
+
+type ClientError = { status: number; type?: string };
+
+function isClientError(err: unknown): err is ClientError {
+  if (typeof err !== "object" || err === null) return false;
+  const status = (err as { status?: unknown }).status;
+  return typeof status === "number" && status >= 400 && status < 500;
+}
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) {
@@ -25,10 +33,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   } else if (err instanceof MongoServerError && err.code === 11000) {
     status = 409;
     message = "Resource already exists";
-  } else if (err.status >= 400 && err.status < 500) {
-    // ভুল JSON, বেশি বড় body ইত্যাদি
+  } else if (isClientError(err)) {
+    // Malformed JSON, oversized body, etc. — use generic messages, never echo err.message
     status = err.status;
-    message = err.message;
+    message =
+      err.type === "entity.parse.failed"
+        ? "Invalid JSON body"
+        : err.type === "entity.too.large"
+          ? "Request body too large"
+          : "Bad request";
   }
 
   if (status >= 500) logger.error(err);
