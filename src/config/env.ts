@@ -11,6 +11,9 @@ const envSchema = z
     BETTER_AUTH_JWKS_URL: z.url(),
     BETTER_AUTH_ISSUER: z.string().min(1).optional(),
     BETTER_AUTH_AUDIENCE: z.string().min(1).optional(),
+    AI_API_KEY: z.string().min(1).optional(),
+    AI_API_URL: z.url().optional(),
+    AI_MODEL: z.string().min(1).optional(),
   })
   .transform((parsed) => ({
     ...parsed,

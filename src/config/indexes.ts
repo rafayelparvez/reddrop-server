@@ -16,6 +16,13 @@ export async function createIndexes(db: Db): Promise<void> {
     users.createIndex({ bloodGroup: 1, district: 1, upazila: 1, status: 1 }),
     requests.createIndex({ requesterId: 1, createdAt: -1 }),
     requests.createIndex({ status: 1, donationDate: 1 }),
+    requests.createIndex({ createdAt: -1 }),
     fundings.createIndex({ createdAt: -1 }),
+    fundings.createIndex({ status: 1 }),
+    // Guarantees a transaction can be processed only once.
+    fundings.createIndex(
+      { transactionId: 1 },
+      { unique: true, partialFilterExpression: { transactionId: { $type: "string" } } },
+    ),
   ]);
 }
