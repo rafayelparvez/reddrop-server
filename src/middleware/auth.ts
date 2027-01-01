@@ -1,4 +1,4 @@
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { getDB } from "../config/database.js";
 import { verifyBetterAuthJwt, type VerifiedJwtPayload } from "../config/jwt.js";
 import { COLLECTIONS } from "../shared/constants/index.js";
@@ -12,6 +12,11 @@ declare global {
       user?: AuthenticatedUser;
     }
   }
+}
+
+export function getAuthenticatedUser(req: Request): AuthenticatedUser {
+  if (!req.user) throw new UnauthorizedError("Authentication required");
+  return req.user;
 }
 
 // Only load the fields needed for authentication; never query passwords or unrelated profile data.

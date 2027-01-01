@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getDB } from "../config/database.js";
+import { userRoutes } from "../modules/user/user.routes.js";
 import { sendSuccess } from "../shared/utils/api-response.js";
 
 export const router = Router();
@@ -9,4 +10,4 @@ router.get("/health", async (_req, res) => {
   sendSuccess(res, "Server is healthy", { database: "connected" });
 });
 
-// পরে: router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
