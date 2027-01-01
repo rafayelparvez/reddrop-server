@@ -47,3 +47,11 @@ export interface BaseDocument {
   createdAt: Date;
   updatedAt: Date;
 }
+
+/** Minimal profile fields attached to req.user by authentication middleware. */
+export interface AuthenticatedUser {
+  _id: ObjectId;
+  authId: string;
+  role: UserRole;
+  status: UserStatus;
+}

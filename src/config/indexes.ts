@@ -8,6 +8,11 @@ export async function createIndexes(db: Db): Promise<void> {
 
   await Promise.all([
     users.createIndex({ email: 1 }, { unique: true }),
+    // Links application profiles to Better Auth user IDs (JWT sub); unique only for string values.
+    users.createIndex(
+      { authId: 1 },
+      { unique: true, partialFilterExpression: { authId: { $type: "string" } } },
+    ),
     users.createIndex({ bloodGroup: 1, district: 1, upazila: 1, status: 1 }),
     requests.createIndex({ requesterId: 1, createdAt: -1 }),
     requests.createIndex({ status: 1, donationDate: 1 }),
