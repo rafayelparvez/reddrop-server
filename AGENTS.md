@@ -12,7 +12,8 @@
 - `src/config/database.ts` holds a module-level `MongoClient`; `getDB()` throws if `connectDB()` wasn't called. Start via `src/server.ts`, not by importing `src/app.ts` alone.
 
 ## Wiring & conventions
-- `src/server.ts`: `connectDB()` → `createIndexes(db)` → `app.listen(env.PORT)` → SIGINT/SIGTERM closes server then DB.
+- `src/server.ts`: `connectDB()` → `createIndexes(db)` → `app.listen(env.PORT)` → SIGINT/SIGTERM closes HTTP server (including idle connections) then DB; shutdown errors are logged and exit 1.
+- `npm run seed:admin -- <email>` (or `ADMIN_EMAIL=<email>`) runs `src/scripts/seed-admin.ts`: verifies the email exists in Better Auth's `user` collection, finds the `users` profile, and idempotently sets only `role: "admin"`. No auth record or password is created.
 - `src/app.ts`: requestLogger, `helmet()`, `cors` (env.CORS_ORIGIN, credentials), `apiLimiter`, `express.json({ limit: "1mb" })`, router at `API_PREFIX` (`/api/v1`), then `notFound` and `errorHandler` **last**.
 - `src/config/indexes.ts` creates a unique `users.email` index and compound indexes at startup; MongoDB duplicate-key 11000 becomes HTTP 409 in `errorHandler`.
 - Throw `AppError` subclasses from `src/shared/utils/app-error.ts` (`BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`). `errorHandler` also maps `ZodError` → 400 with `errors: [{ field, message }]` and 4xx Express errors; responses follow `{ success, message, errors? }` via `src/shared/utils/api-response.ts`. Shared types live in `src/shared/types/index.ts`; constants (roles, statuses, blood groups, `COLLECTIONS`, `API_PREFIX`) in `src/shared/constants/index.ts`.
@@ -25,5 +26,6 @@
 - `src/modules/funding/` + `src/services/payment/payment.service.ts`: `POST /initiate` (auth), `POST /validate` (admin, server-side provider verification only), `GET /` (volunteer/admin), `GET /total` (public successful sum). Payment provider is unconfigured → 503; never trust redirect success. Unique `transactionId` index + atomic pending→success/failed update prevent duplicates.
 - `src/modules/dashboard/` (`GET /stats`, `GET /donation-stats`; volunteer/admin): aggregation-based totals and period (`7d`/`30d`/`90d`/`all`) donation breakdowns.
 - `src/modules/chatbot/` + `src/services/ai/ai.service.ts`: `POST /message` (auth); optional `AI_API_KEY` + `AI_API_URL` + `AI_MODEL` (OpenAI-compatible); returns 503 `ServiceUnavailableError` when unconfigured, always includes `MEDICAL_DISCLAIMER`. No contact module exists.
+- `GET /api/v1/health` returns 200 `{ success: true, message, data: { status: "ok", database: "connected" } }` only when `ping` succeeds, otherwise 503 `{ success: false, message: "Service unavailable", errors: [...] }`; never exposes connection strings.
 - Public endpoints: `GET /api/v1/health`, `GET /api/v1/donations`, `GET /api/v1/donors/search`, `GET /api/v1/funding/total`; `requireAuth` is not mounted globally.
 - `src/shared/utils/logger.ts` uses pino with redacted auth/cookie headers and `pino-pretty` transport in `development`.

@@ -6,13 +6,26 @@ import { donorRoutes } from "../modules/donor/donor.routes.js";
 import { donationRoutes } from "../modules/donation/donation.routes.js";
 import { fundingRoutes } from "../modules/funding/funding.routes.js";
 import { userRoutes } from "../modules/user/user.routes.js";
-import { sendSuccess } from "../shared/utils/api-response.js";
+import { sendError, sendSuccess } from "../shared/utils/api-response.js";
 
 export const router = Router();
 
 router.get("/health", async (_req, res) => {
-  await getDB().command({ ping: 1 });
-  sendSuccess(res, "Server is healthy", { database: "connected" });
+  let databaseConnected = false;
+  try {
+    await getDB().command({ ping: 1 });
+    databaseConnected = true;
+  } catch {
+    databaseConnected = false;
+  }
+
+  if (databaseConnected) {
+    sendSuccess(res, "Server is healthy", { status: "ok", database: "connected" });
+  } else {
+    sendError(res, 503, "Service unavailable", [
+      { field: "database", message: "MongoDB is disconnected" },
+    ]);
+  }
 });
 
 router.use("/users", userRoutes);
