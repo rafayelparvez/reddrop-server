@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getDB } from "../config/database.js";
+import { donationRoutes } from "../modules/donation/donation.routes.js";
 import { userRoutes } from "../modules/user/user.routes.js";
 import { sendSuccess } from "../shared/utils/api-response.js";
 
@@ -11,3 +12,4 @@ router.get("/health", async (_req, res) => {
 });
 
 router.use("/users", userRoutes);
+router.use("/donations", donationRoutes);
